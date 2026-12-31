@@ -25,6 +25,27 @@ def test_scanorama_integrate():
         assert(X_int.shape[0] == X_orig.shape[0])
         assert(X_int.shape[1] == len(genes))
 
+def test_scanorama_integrate_scanpy_sparse_csc_view():
+    """
+    AnnData subsets can expose scipy/anndata sparse matrix views on X;
+    check_datasets should accept them via csr conversion.
+    """
+    from anndata import AnnData
+    from scipy.sparse import csc_matrix
+
+    rng = np.random.default_rng(0)
+    adatas = []
+    for n_cells in (40, 45):
+        adata = AnnData(csc_matrix(rng.random((n_cells, 8))))
+        adata.var_names = [f"g{i}" for i in range(8)]
+        adatas.append(adata[:, :5])
+
+    scanorama.integrate_scanpy(adatas, hvg=3, dimred=2)
+
+    for adata in adatas:
+        assert adata.obsm["X_scanorama"].shape[0] == adata.n_obs
+
+
 def test_scanorama_integrate_scanpy():
     """
     Test that Scanorama integration with Scanpy AnnData works.

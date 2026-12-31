@@ -5,7 +5,7 @@ import numpy as np
 import operator
 import random
 import scipy
-from scipy.sparse import csc_matrix, csr_matrix, vstack
+from scipy.sparse import csc_matrix, csr_matrix, issparse, vstack
 from sklearn.manifold import TSNE
 from sklearn.metrics.pairwise import rbf_kernel, euclidean_distances
 from sklearn.neighbors import NearestNeighbors
@@ -377,9 +377,11 @@ def check_datasets(datasets_full):
             datasets_new.append(csr_matrix(ds))
         elif issubclass(type(ds), csr_matrix):
             datasets_new.append(ds)
+        elif issparse(ds):
+            datasets_new.append(csr_matrix(ds))
         else:
             sys.stderr.write('ERROR: Data sets must be numpy array or '
-                             'scipy.sparse.csr_matrix, received type '
+                             'scipy sparse matrix, received type '
                              '{}.\n'.format(type(ds)))
             sys.exit(1)
     return datasets_new
